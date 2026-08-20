@@ -59,7 +59,14 @@ let selectedToken;
 for (const option of tokenOptions) {
   for (const name of candidates) {
     const existing = await api(option.token, `/repos/${option.identity.login}/${name}`);
-    if (existing.response.ok) continue;
+    if (existing.response.ok) {
+      if (name === preferredName && existing.body.size === 0) {
+        created = existing.body;
+        selectedToken = option.token;
+        break;
+      }
+      continue;
+    }
     const result = await api(option.token, "/user/repos", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -100,7 +107,9 @@ runGit(["config", "user.name", created.owner.login]);
 runGit(["config", "user.email", `${created.owner.id}+${created.owner.login}@users.noreply.github.com`]);
 runGit(["add", "."]);
 runGit(["commit", "-m", "Publish ACCOUNTING_ALL_PERIODS_V2 webpage"]);
-runGit(["remote", "add", "origin", created.clone_url]);
+const remotes = runGit(["remote"]).split("\n").filter(Boolean);
+if (remotes.includes("origin")) runGit(["remote", "set-url", "origin", created.clone_url]);
+else runGit(["remote", "add", "origin", created.clone_url]);
 
 const tempDirectory = fs.mkdtempSync(path.join(os.tmpdir(), "github-askpass-"));
 const askpass = path.join(tempDirectory, "askpass.sh");
