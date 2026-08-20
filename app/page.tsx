@@ -60,6 +60,17 @@ const METRIC_HEADERS = [
 
 const LIVE_HEADERS: Record<number, string> = { 2: "PRICE", 3: "COG", 4: "BSR", 5: "STOCK" };
 
+const PRODUCT_NAMES: Record<number, string> = {
+  2: "BUTTER200", 3: "CREAM1KG", 4: "CREAM200", 5: "CREAM5KG", 6: "SAUCE700",
+  9: "MINTDUB6", 10: "STRACOO6", 11: "DRIED10KG", 12: "DRIED180", 13: "DRIED180V2",
+  14: "DRIED400", 15: "DRIED5KG", 16: "ROAST10KG", 17: "ROAST5KG", 18: "ROAST180", 19: "ROAST400",
+  22: "12PACK", 23: "BLUE2", 24: "BROWN2", 25: "CARAMEL", 26: "COCO2", 27: "COOKIE",
+  28: "DARK2", 29: "DARK200", 30: "HAZEL2", 31: "MATCHA2", 32: "MILK200", 33: "ORANGE2",
+  34: "PUMP2", 35: "RASP160", 36: "STRAW2", 37: "WHITE200", 38: "MILK200V2", 39: "MILK100",
+  40: "WHITE100", 41: "WHITE2", 42: "WHITE200V2", 43: "MILK2", 44: "WHITE200V3", 45: "BLUE100",
+  46: "BROWN100", 47: "COOKIE2", 48: "RASP24",
+};
+
 const PERIOD_RANGES: Record<Exclude<PeriodKey, "all">, [number, number]> = {
   "1d": [6, 23],
   range: [24, 41],
@@ -120,11 +131,13 @@ const CATEGORY_KEYS: Record<string, Exclude<CategoryKey, "all">> = {
   CHOCO_TOTALS: "choco",
 };
 
-const prepareRow = (row: Cell[], isHeader: boolean) => {
+const prepareRow = (row: Cell[], isHeader: boolean, sourceRowIndex: number) => {
   const totalKey = row.slice(0, 4).find((cell) => cell.v?.endsWith("_TOTALS"))?.v;
   const categoryLabel = totalKey ? CATEGORY_LABELS[totalKey] : undefined;
   return row.map((cell, columnIndex) => {
     if (isHeader && columnIndex === 0) return { ...cell, v: "" };
+    if (isHeader && columnIndex === 1) return { ...cell, v: "NAME" };
+    if (columnIndex === 1 && PRODUCT_NAMES[sourceRowIndex]) return { ...cell, v: PRODUCT_NAMES[sourceRowIndex] };
     if (categoryLabel && columnIndex === 0) {
       return { ...cell, v: categoryLabel, fs: 8, h: "CENTER" as const, va: "MIDDLE" as const };
     }
@@ -141,8 +154,6 @@ export default function Home() {
   const [zoomLevel, setZoomLevel] = useState<number>(20);
   const [viewMode, setViewMode] = useState<ViewMode>("mobile");
   const viewportRef = useRef<HTMLElement>(null);
-  const gridRef = useRef<HTMLDivElement>(null);
-  const zoomRef = useRef(zoomLevel);
   const columns = layout.columnWidths as number[];
   const rows = layout.rowHeights as number[];
   const images = layout.images as Record<string, string>;
@@ -176,7 +187,7 @@ export default function Home() {
       ? [{ cells: usedRows[headerRowIndex], sourceRowIndex: headerRowIndex, isHeader: true, isTotal: false, category: null }]
       : []),
     ...categorizedRows.filter((row) => selectedCategory === "all" || row.category === selectedCategory),
-  ].map((row) => ({ ...row, cells: prepareRow(row.cells, row.isHeader) }));
+  ].map((row) => ({ ...row, cells: prepareRow(row.cells, row.isHeader, row.sourceRowIndex) }));
 
   const visibleColumns = useMemo(() => {
     const baseColumns = Array.from({ length: 6 }, (_, index) => index);
@@ -220,13 +231,8 @@ export default function Home() {
 
   const fitCurrentView = () => {
     const fittedZoom = fittedZoomFor(visibleColumns);
-    zoomRef.current = fittedZoom;
     setZoomLevel(fittedZoom);
   };
-
-  useEffect(() => {
-    zoomRef.current = zoomLevel;
-  }, [zoomLevel]);
 
   useEffect(() => {
     if (viewMode !== "mobile" && viewMode !== "full") return;
@@ -236,66 +242,14 @@ export default function Home() {
     return () => window.removeEventListener("resize", refit);
   }, [selectedPeriod, columnLayout, viewMode]);
 
-  useEffect(() => {
-    const viewport = viewportRef.current;
-    if (!viewport) return;
-    let pinchStart: { distance: number; zoom: number; contentX: number; contentY: number } | null = null;
-    const distance = (touches: TouchList) => Math.hypot(touches[1].clientX - touches[0].clientX, touches[1].clientY - touches[0].clientY);
-    const center = (touches: TouchList) => {
-      const bounds = viewport.getBoundingClientRect();
-      return {
-        x: (touches[0].clientX + touches[1].clientX) / 2 - bounds.left,
-        y: (touches[0].clientY + touches[1].clientY) / 2 - bounds.top,
-      };
-    };
-    const startPinch = (event: TouchEvent) => {
-      if (event.touches.length !== 2) return;
-      const midpoint = center(event.touches);
-      const scale = zoomRef.current / 100;
-      pinchStart = {
-        distance: distance(event.touches),
-        zoom: zoomRef.current,
-        contentX: (viewport.scrollLeft + midpoint.x) / scale,
-        contentY: (viewport.scrollTop + midpoint.y) / scale,
-      };
-    };
-    const movePinch = (event: TouchEvent) => {
-      if (!pinchStart || event.touches.length !== 2) return;
-      event.preventDefault();
-      const midpoint = center(event.touches);
-      const nextZoom = Math.max(2, Math.min(300, pinchStart.zoom * (distance(event.touches) / pinchStart.distance)));
-      const roundedZoom = Math.round(nextZoom * 10) / 10;
-      if (gridRef.current) gridRef.current.style.setProperty("--sheet-scale", String(roundedZoom / 100));
-      zoomRef.current = roundedZoom;
-      setZoomLevel(roundedZoom);
-      setViewMode("custom");
-      const nextScale = roundedZoom / 100;
-      viewport.scrollLeft = pinchStart.contentX * nextScale - midpoint.x;
-      viewport.scrollTop = pinchStart.contentY * nextScale - midpoint.y;
-    };
-    const endPinch = (event: TouchEvent) => {
-      if (event.touches.length < 2) pinchStart = null;
-    };
-    viewport.addEventListener("touchstart", startPinch, { passive: true });
-    viewport.addEventListener("touchmove", movePinch, { passive: false });
-    viewport.addEventListener("touchend", endPinch, { passive: true });
-    viewport.addEventListener("touchcancel", endPinch, { passive: true });
-    return () => {
-      viewport.removeEventListener("touchstart", startPinch);
-      viewport.removeEventListener("touchmove", movePinch);
-      viewport.removeEventListener("touchend", endPinch);
-      viewport.removeEventListener("touchcancel", endPinch);
-    };
-  }, []);
-
   const gridStyle = {
     "--sheet-scale": zoomLevel / 100,
     "--header-height": `${rows[headerRowIndex]}px`,
+    "--image-column-width": `${contentWidths[0]}px`,
     gridTemplateColumns: visibleColumns.map((index) => `calc(${contentWidths[index]}px * var(--sheet-scale))`).join(" "),
-  } satisfies CSSProperties & { "--sheet-scale": number; "--header-height": string };
+  } satisfies CSSProperties & { "--sheet-scale": number; "--header-height": string; "--image-column-width": string };
 
   const applyZoom = (level: number) => {
-    zoomRef.current = level;
     setZoomLevel(level);
     setViewMode(level === 100 ? "desktop" : "custom");
   };
@@ -305,7 +259,6 @@ export default function Home() {
   const chooseViewMode = (mode: Exclude<ViewMode, "custom">) => {
     setViewMode(mode);
     if (mode === "desktop") {
-      zoomRef.current = 100;
       setZoomLevel(100);
     } else if (mode === "full") {
       setSelectedPeriod("all");
@@ -340,7 +293,6 @@ export default function Home() {
     <main className="workbook-shell">
       <section ref={viewportRef} className={`sheet-viewport ${viewMode === "desktop" ? "desktop-view" : "mobile-view"}`} aria-label={`${sheet.tab} spreadsheet`}>
         <div
-          ref={gridRef}
           className="sheet-grid"
           style={gridStyle}
           role="table"
@@ -370,7 +322,7 @@ export default function Home() {
                 } satisfies CSSProperties;
                 return (
                   <div
-                    className={`sheet-cell${isHeader ? " header-cell" : ""}${isTotal ? " total-cell" : ""}${columnIndex === 0 ? " frozen-cell" : ""}`}
+                    className={`sheet-cell${isHeader ? " header-cell" : ""}${isTotal ? " total-cell" : ""}${columnIndex <= 1 ? " frozen-cell" : ""}${columnIndex === 0 ? " image-column" : columnIndex === 1 ? " name-column" : ""}`}
                     key={`${sourceRowIndex}-${columnIndex}`}
                     style={cellStyle}
                     role={isHeader ? "columnheader" : "cell"}

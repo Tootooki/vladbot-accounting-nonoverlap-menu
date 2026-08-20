@@ -12,9 +12,9 @@ test("publishes the filter and zoom menu with cache-safe assets", async () => {
     readProjectFile("docs/app.js"),
   ]);
 
-  assert.match(html, /VLADBOT Accounting — Bottom Navigation/);
-  assert.match(html, /styles\.css\?v=11/);
-  assert.match(html, /app\.js\?v=11/);
+  assert.match(html, /VLADBOT Accounting — Frozen Names/);
+  assert.match(html, /styles\.css\?v=12/);
+  assert.match(html, /app\.js\?v=12/);
   assert.equal((html.match(/data-period=/g) ?? []).length, 9);
   assert.equal((html.match(/data-category=/g) ?? []).length, 4);
   assert.equal((html.match(/data-layout=/g) ?? []).length, 2);
@@ -128,7 +128,7 @@ test("uses bottom-only mobile navigation and bounded sticky headers", async () =
   assert.doesNotMatch(html, /floating-action|middle-button/);
 });
 
-test("starts on Kataifi one day and implements finger-centered pinch zoom", async () => {
+test("starts on Kataifi one day with stable app-like touch movement", async () => {
   const [html, javascript] = await Promise.all([
     readProjectFile("docs/index.html"),
     readProjectFile("docs/app.js"),
@@ -136,13 +136,25 @@ test("starts on Kataifi one day and implements finger-centered pinch zoom", asyn
 
   assert.match(html, /data-category="kataifi" aria-pressed="true"/);
   assert.match(html, /data-period="1d" aria-pressed="true"/);
+  assert.match(html, /maximum-scale=1, user-scalable=no/);
   assert.match(javascript, /selectedPeriod='1d',selectedCategory='kataifi'/);
-  assert.match(javascript, /touchstart/);
-  assert.match(javascript, /touchmove/);
-  assert.match(javascript, /event\.preventDefault\(\)/);
-  assert.match(javascript, /contentX:\(mount\.scrollLeft\+midpoint\.x\)\/scale/);
-  assert.match(javascript, /mount\.scrollLeft=pinchStart\.contentX\*scale-midpoint\.x/);
-  assert.match(javascript, /Math\.max\(2,Math\.min\(300/);
+  assert.match(html, /Slide with one finger\. Zoom stays stable/);
+  assert.doesNotMatch(javascript, /touchstart|touchmove|pinchStart|touchDistance|touchCenter/);
+});
+
+test("replaces SKU with the supplied NAME values and freezes names beside images", async () => {
+  const [css, javascript] = await Promise.all([
+    readProjectFile("docs/styles.css"),
+    readProjectFile("docs/app.js"),
+  ]);
+
+  assert.match(javascript, /PRODUCT_NAMES=\{2:'BUTTER200'/);
+  assert.match(javascript, /19:'ROAST400'/);
+  assert.match(javascript, /48:'RASP24'/);
+  assert.match(javascript, /isHeader&&ci===1\)return\{\.\.\.cell,v:'NAME'\}/);
+  assert.match(javascript, /ci<=1\?' frozen-cell':''/);
+  assert.match(javascript, /--image-column-width/);
+  assert.match(css, /\.sheet-cell\.name-column\s*\{[^}]*left:\s*calc\(var\(--image-column-width\) \* var\(--sheet-scale\)\)/s);
 });
 
 test("filters categories and periods independently", async () => {
