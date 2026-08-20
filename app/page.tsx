@@ -151,7 +151,7 @@ export default function Home() {
   const [selectedCategory, setSelectedCategory] = useState<CategoryKey>("kataifi");
   const [selectedPeriod, setSelectedPeriod] = useState<PeriodKey>("1d");
   const [columnLayout, setColumnLayout] = useState<ColumnLayout>("metric");
-  const [zoomLevel, setZoomLevel] = useState<number>(20);
+  const [zoomLevel, setZoomLevel] = useState<number>(100);
   const [viewMode, setViewMode] = useState<ViewMode>("mobile");
   const viewportRef = useRef<HTMLElement>(null);
   const columns = layout.columnWidths as number[];
@@ -167,6 +167,29 @@ export default function Home() {
     window.addEventListener("keydown", closeOnEscape);
     return () => window.removeEventListener("keydown", closeOnEscape);
   }, [menuOpen]);
+
+  useEffect(() => {
+    const viewport = viewportRef.current;
+    if (!viewport) return;
+    let frame = 0;
+    const containScroll = () => {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        const maxLeft = Math.max(0, viewport.scrollWidth - viewport.clientWidth);
+        const maxTop = Math.max(0, viewport.scrollHeight - viewport.clientHeight);
+        const nextLeft = Math.min(maxLeft, Math.max(0, viewport.scrollLeft));
+        const nextTop = Math.min(maxTop, Math.max(0, viewport.scrollTop));
+        if (nextLeft !== viewport.scrollLeft) viewport.scrollLeft = nextLeft;
+        if (nextTop !== viewport.scrollTop) viewport.scrollTop = nextTop;
+      });
+    };
+    viewport.addEventListener("scroll", containScroll, { passive: true });
+    return () => {
+      viewport.removeEventListener("scroll", containScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, []);
 
   const lastUsedRow = allRows.reduce(
     (last, row, rowIndex) =>
@@ -203,8 +226,8 @@ export default function Home() {
   }, [columnLayout, columns, selectedPeriod]);
 
   const contentWidths = columns.map((fallbackWidth, columnIndex) => {
-    if (columnIndex === 0) return Math.max(54, fallbackWidth);
-    let widest = columnIndex === 1 ? 86 : 28;
+    if (columnIndex === 0) return 60;
+    let widest = columnIndex === 1 ? 48 : 34;
     renderRows.forEach(({ cells: row, isHeader }) => {
       const cell = row[columnIndex];
       if (!cell) return;
@@ -215,12 +238,13 @@ export default function Home() {
         : liveParts
           ? [liveParts.period, liveParts.metric, liveParts.date]
         : [String(cell.v ?? "").replace(/\s+/g, " ")];
-      const fontSize = headerParts || liveParts ? 7 : cell.fs ?? 9;
+      const fontSize = headerParts || liveParts ? 6.2 : cell.fs ?? 9;
       lines.forEach((line) => {
-        widest = Math.max(widest, line.length * fontSize * 0.62 + 9);
+        widest = Math.max(widest, line.length * fontSize * 0.58 + 4);
       });
     });
-    return Math.min(220, Math.ceil(widest));
+    if (columnIndex === 1) return Math.min(70, Math.ceil(widest));
+    return Math.min(64, Math.ceil(widest));
   });
 
   const fittedZoomFor = (columnIndexes: number[]) => {
@@ -235,16 +259,23 @@ export default function Home() {
   };
 
   useEffect(() => {
-    if (viewMode !== "mobile" && viewMode !== "full") return;
+    if (viewMode !== "full") return;
     const refit = () => fitCurrentView();
     refit();
     window.addEventListener("resize", refit);
     return () => window.removeEventListener("resize", refit);
   }, [selectedPeriod, columnLayout, viewMode]);
 
+  const rowHeightFor = (sourceRowIndex: number, isHeader: boolean, isTotal: boolean) => {
+    if (isHeader) return 40;
+    if (isTotal) return 26;
+    if (images[String(sourceRowIndex)]) return 58;
+    return Math.min(rows[sourceRowIndex] ?? 28, 28);
+  };
+
   const gridStyle = {
     "--sheet-scale": zoomLevel / 100,
-    "--header-height": `${rows[headerRowIndex]}px`,
+    "--header-height": "40px",
     "--image-column-width": `${contentWidths[0]}px`,
     gridTemplateColumns: visibleColumns.map((index) => `calc(${contentWidths[index]}px * var(--sheet-scale))`).join(" "),
   } satisfies CSSProperties & { "--sheet-scale": number; "--header-height": string; "--image-column-width": string };
@@ -307,7 +338,7 @@ export default function Home() {
                 const datedHeader = isHeader ? datedHeaderFor(cell, columnIndex) : null;
                 const liveHeader = isHeader ? liveHeaderFor(columnIndex) : null;
                 const cellStyle = {
-                  height: `calc(${rows[sourceRowIndex]}px * var(--sheet-scale))`,
+                  height: `calc(${rowHeightFor(sourceRowIndex, isHeader, isTotal)}px * var(--sheet-scale))`,
                   width: `calc(${contentWidths[columnIndex]}px * var(--sheet-scale))`,
                   backgroundColor: rgb(cell.bg, "#fff"),
                   color: rgb(cell.fg, "#111"),

@@ -12,9 +12,9 @@ test("publishes the filter and zoom menu with cache-safe assets", async () => {
     readProjectFile("docs/app.js"),
   ]);
 
-  assert.match(html, /VLADBOT Accounting — Frozen Names/);
-  assert.match(html, /styles\.css\?v=12/);
-  assert.match(html, /app\.js\?v=12/);
+  assert.match(html, /VLADBOT Accounting — Compact Locked Mobile/);
+  assert.match(html, /styles\.css\?v=13/);
+  assert.match(html, /app\.js\?v=13/);
   assert.equal((html.match(/data-period=/g) ?? []).length, 9);
   assert.equal((html.match(/data-category=/g) ?? []).length, 4);
   assert.equal((html.match(/data-layout=/g) ?? []).length, 2);
@@ -83,13 +83,13 @@ test("scales typography and content-sized columns together without body wrapping
   ]);
 
   assert.match(javascript, /adaptiveWidths=renderRows/);
-  assert.match(javascript, /measureContext\.measureText\(line\)\.width\+9/);
+  assert.match(javascript, /measureContext\.measureText\(line\)\.width\+4/);
   assert.match(javascript, /replace\(\/\\s\+\/g,' '\)/);
   assert.match(javascript, /grid\.dataset\.baseWidth/);
   assert.match(javascript, /gridTemplateColumns=visible\.map\(i=>'calc\('/);
   assert.match(javascript, /fontSize:'calc\('\+\(cell\.fs\|\|9\)\+'px \* var\(--sheet-scale\)\)'/);
   assert.match(javascript, /whiteSpace:isHeader\?'normal':'nowrap'/);
-  assert.match(css, /padding:\s*calc\(2px \* var\(--sheet-scale\)\)/);
+  assert.match(css, /padding:\s*calc\(1px \* var\(--sheet-scale\)\) calc\(2px \* var\(--sheet-scale\)\)/);
   assert.match(css, /font-size:\s*calc\(7px \* var\(--sheet-scale\)\)/);
   assert.match(css, /\.cell-value\s*\{[^}]*white-space:\s*nowrap/s);
   assert.match(css, /\.dated-header-value\s*\{[^}]*flex-direction:\s*column/s);
@@ -117,7 +117,7 @@ test("uses bottom-only mobile navigation and bounded sticky headers", async () =
   assert.match(javascript, /fitCurrentView=/);
   assert.match(css, /\.workbook-shell\s*\{[^}]*width:\s*min\(100vw, 480px\)/s);
   assert.match(css, /\.sheet-viewport\s*\{[^}]*top:\s*0[^}]*bottom:\s*var\(--mobile-bottom-height\)/s);
-  assert.match(css, /\.sheet-viewport\s*\{[^}]*overscroll-behavior:\s*contain[^}]*isolation:\s*isolate[^}]*clip-path:\s*inset\(0\)/s);
+  assert.match(css, /\.sheet-viewport\s*\{[^}]*overscroll-behavior:\s*none[^}]*isolation:\s*isolate[^}]*clip-path:\s*inset\(0\)/s);
   assert.match(css, /\.sheet-grid\s*\{[^}]*position:\s*relative[^}]*isolation:\s*isolate/s);
   assert.match(css, /\.sheet-cell\.header-cell\s*\{[^}]*position:\s*sticky[^}]*top:\s*0/s);
   assert.match(css, /\.mobile-tab-bar/);
@@ -137,9 +137,26 @@ test("starts on Kataifi one day with stable app-like touch movement", async () =
   assert.match(html, /data-category="kataifi" aria-pressed="true"/);
   assert.match(html, /data-period="1d" aria-pressed="true"/);
   assert.match(html, /maximum-scale=1, user-scalable=no/);
-  assert.match(javascript, /selectedPeriod='1d',selectedCategory='kataifi'/);
+  assert.match(javascript, /selectedPeriod='1d',selectedCategory='kataifi',columnLayout='metric',zoomLevel=100,viewMode='mobile'/);
+  assert.match(html, /data-zoom="100" aria-pressed="true"/);
   assert.match(html, /Slide with one finger\. Zoom stays stable/);
   assert.doesNotMatch(javascript, /touchstart|touchmove|pinchStart|touchDistance|touchCenter/);
+});
+
+test("uses compact rows, tight columns, and clamps scrolling to the app frame", async () => {
+  const [css, javascript] = await Promise.all([
+    readProjectFile("docs/styles.css"),
+    readProjectFile("docs/app.js"),
+  ]);
+
+  assert.match(javascript, /if\(ci===0\)return 60/);
+  assert.match(javascript, /ci===1\?Math\.min\(70/);
+  assert.match(javascript, /rowHeightFor=.*isHeader\?40:isTotal\?26:images\[String\(sourceRowIndex\)\]\?58/);
+  assert.match(javascript, /--header-height','40px'/);
+  assert.match(javascript, /maxLeft=Math\.max\(0,mount\.scrollWidth-mount\.clientWidth\)/);
+  assert.match(javascript, /maxTop=Math\.max\(0,mount\.scrollHeight-mount\.clientHeight\)/);
+  assert.match(css, /html,\s*body\s*\{[^}]*position:\s*fixed[^}]*overscroll-behavior:\s*none/s);
+  assert.match(css, /\.workbook-shell\s*\{[^}]*position:\s*fixed[^}]*height:\s*100%/s);
 });
 
 test("replaces SKU with the supplied NAME values and freezes names beside images", async () => {

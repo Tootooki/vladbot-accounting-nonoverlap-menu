@@ -3,15 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-  <title>VLADBOT Accounting — Frozen Names</title>
-  <meta name="description" content="An iPhone-focused VLADBOT accounting sheet with frozen product images and names.">
-  <meta property="og:title" content="VLADBOT Accounting — Frozen Names">
-  <meta property="og:description" content="A focused mobile accounting interface with frozen product images and names, stable scaling, filters, and bottom navigation.">
+  <title>VLADBOT Accounting — Compact Locked Mobile</title>
+  <meta name="description" content="A compact iPhone-focused VLADBOT accounting sheet locked inside its app frame.">
+  <meta property="og:title" content="VLADBOT Accounting — Compact Locked Mobile">
+  <meta property="og:description" content="A compact mobile accounting interface with slim rows, tight columns, frozen product identity, and contained scrolling.">
   <meta property="og:type" content="website">
   <meta property="og:image" content="og.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#050713">
-  <link rel="stylesheet" href="styles.css?v=12">
+  <link rel="stylesheet" href="styles.css?v=13">
 </head>
 <body>
   <main class="workbook-shell">
@@ -80,15 +80,15 @@
         <section class="zoom-panel" aria-label="Spreadsheet zoom controls">
           <div class="zoom-stepper">
             <button id="zoom-out" class="zoom-step-button" type="button" aria-label="Zoom out"><span aria-hidden="true">−</span></button>
-            <output id="zoom-value" class="zoom-value" aria-live="polite">Fit</output>
+            <output id="zoom-value" class="zoom-value" aria-live="polite">100%</output>
             <button id="zoom-in" class="zoom-step-button" type="button" aria-label="Zoom in"><span aria-hidden="true">+</span></button>
           </div>
           <div class="zoom-presets" role="group" aria-label="Zoom presets">
             <button class="zoom-preset" type="button" data-zoom="10" aria-pressed="false">10%</button>
-            <button class="zoom-preset selected" type="button" data-zoom="20" aria-pressed="true">20%</button>
+            <button class="zoom-preset" type="button" data-zoom="20" aria-pressed="false">20%</button>
             <button class="zoom-preset" type="button" data-zoom="40" aria-pressed="false">40%</button>
             <button class="zoom-preset" type="button" data-zoom="60" aria-pressed="false">60%</button>
-            <button class="zoom-preset" type="button" data-zoom="100" aria-pressed="false">100%</button>
+            <button class="zoom-preset selected" type="button" data-zoom="100" aria-pressed="true">100%</button>
           </div>
           <p>Slide with one finger. Zoom stays stable while you move around the sheet.</p>
         </section>
@@ -101,11 +101,11 @@
             <span>By period</span><small>All columns for each period together</small>
           </button>
         </div>
-        <p id="current-period" class="current-period">Mobile · Showing Kataifi · 1 Day · By metric · fit width</p>
+        <p id="current-period" class="current-period">Mobile · Showing Kataifi · 1 Day · By metric · 100% zoom</p>
         <button id="apply-view" class="apply-view-button" type="button">Open this view</button>
       </aside>
     </div>
   </main>
-  <script src="app.js?v=12" defer></script>
+  <script src="app.js?v=13" defer></script>
 </body>
 </html>
