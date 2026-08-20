@@ -47,7 +47,7 @@ const fine = await testToken("fine-grained", fineToken);
 const classic = await testToken("classic", classicToken);
 if (!fine.valid && !classic.valid) throw new Error("Neither GitHub token authenticated successfully");
 
-const preferredName = "vladbot-accounting-compact-locked-mobile";
+const preferredName = "vladbot-accounting-ultra-slim-rows";
 const candidates = [preferredName, `${preferredName}-20260813`, `${preferredName}-${Date.now()}`];
 const tokenOptions = [
   ...(classic.valid ? [{ token: classicToken, identity: classic }] : []),
@@ -65,7 +65,7 @@ for (const option of tokenOptions) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         name,
-        description: "Compact mobile VLADBOT accounting sheet with tight columns and contained scrolling",
+        description: "Ultra-compact mobile VLADBOT accounting sheet with one-line product rows",
         private: false,
         has_issues: false,
         has_projects: false,

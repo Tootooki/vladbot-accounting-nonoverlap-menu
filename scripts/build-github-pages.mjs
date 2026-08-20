@@ -43,15 +43,15 @@ const html = `<!doctype html>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-  <title>VLADBOT Accounting — Compact Locked Mobile</title>
-  <meta name="description" content="A compact iPhone-focused VLADBOT accounting sheet locked inside its app frame.">
-  <meta property="og:title" content="VLADBOT Accounting — Compact Locked Mobile">
-  <meta property="og:description" content="A compact mobile accounting interface with slim rows, tight columns, frozen product identity, and contained scrolling.">
+  <title>VLADBOT Accounting — Ultra Slim Rows</title>
+  <meta name="description" content="An ultra-compact iPhone-focused VLADBOT accounting sheet with one-line product rows.">
+  <meta property="og:title" content="VLADBOT Accounting — Ultra Slim Rows">
+  <meta property="og:description" content="An ultra-compact mobile accounting interface with one-line rows, tiny product thumbnails, and contained scrolling.">
   <meta property="og:type" content="website">
   <meta property="og:image" content="og.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#050713">
-  <link rel="stylesheet" href="styles.css?v=13">
+  <link rel="stylesheet" href="styles.css?v=14">
 </head>
 <body>
   <main class="workbook-shell">
@@ -107,7 +107,7 @@ const html = `<!doctype html>
       </aside>
     </div>
   </main>
-  <script src="app.js?v=13" defer></script>
+  <script src="app.js?v=14" defer></script>
 </body>
 </html>`;
 
@@ -154,7 +154,7 @@ Promise.all([fetch('sheet-data.json').then(r=>r.json()),fetch('sheet-layout.json
     return[...base,...metricColumns];
   };
   const adaptiveWidths=renderRows=>columns.map((fallbackWidth,ci)=>{if(ci===0)return 60;let widest=ci===1?48:34;renderRows.forEach(({row,isHeader})=>{const cell=row[ci];if(!cell)return;const headerParts=isHeader?datedHeaderFor(cell,ci):null,liveParts=isHeader?liveHeaderFor(ci):null,lines=headerParts?[headerParts.period,headerParts.metric,headerParts.date]:liveParts?[liveParts.period,liveParts.metric,liveParts.date]:[String(cell.v||'').replace(/\\s+/g,' ')],fontSize=headerParts||liveParts?6.2:(cell.fs||9);measureContext.font=(cell.b?'700 ':'400 ')+fontSize+'px Arial';lines.forEach(line=>{widest=Math.max(widest,measureContext.measureText(line).width+4)})});return ci===1?Math.min(70,Math.ceil(widest)):Math.min(64,Math.ceil(widest))});
-  const rowHeightFor=(sourceRowIndex,isHeader,isTotal)=>isHeader?40:isTotal?26:images[String(sourceRowIndex)]?58:Math.min(rows[sourceRowIndex]||28,28);
+  const rowHeightFor=(sourceRowIndex,isHeader,isTotal)=>isHeader?40:isTotal?20:images[String(sourceRowIndex)]?20:Math.min(rows[sourceRowIndex]||18,18);
   const updateStatus=()=>{const periodName=PERIODS.find(p=>p[0]===selectedPeriod)[1],categoryName=CATEGORIES.find(c=>c[0]===selectedCategory)[1],viewName=viewMode==='mobile'?'Mobile':viewMode==='desktop'?'Desktop':viewMode==='full'?'Full':'Custom';periodLabel.textContent=periodName;categoryLabel.textContent=categoryName;status.textContent=viewName+' · Showing '+categoryName+' · '+periodName+' · By '+(columnLayout==='metric'?'metric':'period')+' · '+Math.round(zoomLevel)+'% zoom'};
   const updateViewControls=()=>{mount.classList.toggle('mobile-view',viewMode!=='desktop');mount.classList.toggle('desktop-view',viewMode==='desktop');document.querySelectorAll('[data-view-mode]').forEach(item=>{const active=item.dataset.viewMode===viewMode;item.classList.toggle('selected',active);item.setAttribute('aria-pressed',String(active))})};
   const updateZoomControls=()=>{zoomValue.textContent=Math.round(zoomLevel)+'%';zoomOutButton.disabled=zoomLevel<=2;zoomInButton.disabled=zoomLevel>=300;document.querySelectorAll('[data-zoom]').forEach(item=>{const active=Number(item.dataset.zoom)===zoomLevel;item.classList.toggle('selected',active);item.setAttribute('aria-pressed',String(active))})};

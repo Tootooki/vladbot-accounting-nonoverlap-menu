@@ -12,9 +12,9 @@ test("publishes the filter and zoom menu with cache-safe assets", async () => {
     readProjectFile("docs/app.js"),
   ]);
 
-  assert.match(html, /VLADBOT Accounting — Compact Locked Mobile/);
-  assert.match(html, /styles\.css\?v=13/);
-  assert.match(html, /app\.js\?v=13/);
+  assert.match(html, /VLADBOT Accounting — Ultra Slim Rows/);
+  assert.match(html, /styles\.css\?v=14/);
+  assert.match(html, /app\.js\?v=14/);
   assert.equal((html.match(/data-period=/g) ?? []).length, 9);
   assert.equal((html.match(/data-category=/g) ?? []).length, 4);
   assert.equal((html.match(/data-layout=/g) ?? []).length, 2);
@@ -151,7 +151,7 @@ test("uses compact rows, tight columns, and clamps scrolling to the app frame", 
 
   assert.match(javascript, /if\(ci===0\)return 60/);
   assert.match(javascript, /ci===1\?Math\.min\(70/);
-  assert.match(javascript, /rowHeightFor=.*isHeader\?40:isTotal\?26:images\[String\(sourceRowIndex\)\]\?58/);
+  assert.match(javascript, /rowHeightFor=.*isHeader\?40:isTotal\?20:images\[String\(sourceRowIndex\)\]\?20/);
   assert.match(javascript, /--header-height','40px'/);
   assert.match(javascript, /maxLeft=Math\.max\(0,mount\.scrollWidth-mount\.clientWidth\)/);
   assert.match(javascript, /maxTop=Math\.max\(0,mount\.scrollHeight-mount\.clientHeight\)/);

@@ -268,9 +268,9 @@ export default function Home() {
 
   const rowHeightFor = (sourceRowIndex: number, isHeader: boolean, isTotal: boolean) => {
     if (isHeader) return 40;
-    if (isTotal) return 26;
-    if (images[String(sourceRowIndex)]) return 58;
-    return Math.min(rows[sourceRowIndex] ?? 28, 28);
+    if (isTotal) return 20;
+    if (images[String(sourceRowIndex)]) return 20;
+    return Math.min(rows[sourceRowIndex] ?? 18, 18);
   };
 
   const gridStyle = {
