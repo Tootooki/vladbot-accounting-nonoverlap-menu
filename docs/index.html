@@ -3,15 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-  <title>VLADBOT Accounting — Tight Image Column</title>
-  <meta name="description" content="A mobile VLADBOT accounting sheet with a thumbnail-width frozen image column.">
-  <meta property="og:title" content="VLADBOT Accounting — Tight Image Column">
-  <meta property="og:description" content="A compact mobile accounting sheet with a thumbnail-width frozen image column.">
+  <title>VLADBOT Accounting — Robust Mobile Menu</title>
+  <meta name="description" content="A mobile VLADBOT accounting sheet with compact, bounded top-drawer controls.">
+  <meta property="og:title" content="VLADBOT Accounting — Robust Mobile Menu">
+  <meta property="og:description" content="Compact product, period, and settings drawers designed for reliable mobile use.">
   <meta property="og:type" content="website">
   <meta property="og:image" content="og.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#050713">
-  <link rel="stylesheet" href="styles.css?v=16">
+  <link rel="stylesheet" href="styles.css?v=17">
 </head>
 <body>
   <main class="workbook-shell">
@@ -32,7 +32,10 @@
           <div><p class="period-menu-eyebrow">VLADBOT MOBILE</p><h2 id="period-menu-title">Settings</h2></div>
           <button id="menu-close" class="menu-close" type="button" aria-label="Close menu">×</button>
         </div>
-        <div class="selection-summary" data-menu-section="settings" aria-live="polite"><span id="selected-category-label">Kataifi</span><b aria-hidden="true">+</b><span id="selected-period-label">1 Day</span></div>
+        <div class="settings-shortcuts" data-menu-section="settings" aria-label="Current sheet selections">
+          <button type="button" data-open-panel="products"><span><small>Product</small><span id="selected-category-label">Kataifi</span></span><b>Change</b></button>
+          <button type="button" data-open-panel="periods"><span><small>Period</small><span id="selected-period-label">1 Day</span></span><b>Change</b></button>
+        </div>
         <section class="menu-section" data-menu-section="products">
           <div class="menu-divider"><span>Product category</span></div>
           <div class="category-grid" role="group" aria-label="Product category">
@@ -116,6 +119,6 @@
       </aside>
     </div>
   </main>
-  <script src="app.js?v=16" defer></script>
+  <script src="app.js?v=17" defer></script>
 </body>
 </html>

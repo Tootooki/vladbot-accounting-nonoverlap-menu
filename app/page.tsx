@@ -426,14 +426,19 @@ export default function Home() {
             </div>
 
             {menuPanel === "settings" ? (
-              <div className="selection-summary" aria-live="polite">
-                <span>{CATEGORIES.find((category) => category.key === selectedCategory)?.label}</span>
-                <b aria-hidden="true">+</b>
-                <span>{PERIODS.find((period) => period.key === selectedPeriod)?.label}</span>
+              <div className="settings-shortcuts" aria-label="Current sheet selections">
+                <button type="button" onClick={() => setMenuPanel("products")}>
+                  <span><small>Product</small>{CATEGORIES.find((category) => category.key === selectedCategory)?.label}</span>
+                  <b>Change</b>
+                </button>
+                <button type="button" onClick={() => setMenuPanel("periods")}>
+                  <span><small>Period</small>{PERIODS.find((period) => period.key === selectedPeriod)?.label}</span>
+                  <b>Change</b>
+                </button>
               </div>
             ) : null}
 
-            {menuPanel === "products" || menuPanel === "settings" ? (
+            {menuPanel === "products" ? (
               <section className="menu-section">
                 <div className="menu-divider"><span>Product category</span></div>
                 <div className="category-grid" role="group" aria-label="Product category">
@@ -454,7 +459,7 @@ export default function Home() {
               </section>
             ) : null}
 
-            {menuPanel === "periods" || menuPanel === "settings" ? (
+            {menuPanel === "periods" ? (
               <section className="menu-section">
                 <div className="menu-divider period-divider"><span>Reporting period</span></div>
                 <div className="period-grid">

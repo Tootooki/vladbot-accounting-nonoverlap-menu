@@ -12,9 +12,9 @@ test("publishes the filter and zoom menu with cache-safe assets", async () => {
     readProjectFile("docs/app.js"),
   ]);
 
-  assert.match(html, /VLADBOT Accounting — Tight Image Column/);
-  assert.match(html, /styles\.css\?v=16/);
-  assert.match(html, /app\.js\?v=16/);
+  assert.match(html, /VLADBOT Accounting — Robust Mobile Menu/);
+  assert.match(html, /styles\.css\?v=17/);
+  assert.match(html, /app\.js\?v=17/);
   assert.equal((html.match(/data-period=/g) ?? []).length, 9);
   assert.equal((html.match(/data-category=/g) ?? []).length, 4);
   assert.equal((html.match(/data-layout=/g) ?? []).length, 2);
@@ -172,10 +172,16 @@ test("opens focused product, period, and settings panels from the top", async ()
   assert.match(html, /data-menu-section="products"/);
   assert.match(html, /data-menu-section="periods"/);
   assert.match(html, /data-menu-section="settings"/);
+  assert.match(html, /class="settings-shortcuts"/);
+  assert.match(html, /data-open-panel="products"/);
+  assert.match(html, /data-open-panel="periods"/);
   assert.match(javascript, /panel==='products'\?'Products':panel==='periods'\?'Periods':'Settings'/);
-  assert.match(javascript, /panel!=='settings'&&section\.dataset\.menuSection!==panel/);
+  assert.match(javascript, /section\.hidden=section\.dataset\.menuSection!==panel/);
+  assert.match(javascript, /\[data-open-panel\]/);
   assert.match(css, /\.menu-backdrop\s*\{[^}]*align-items:\s*flex-start/s);
-  assert.match(css, /\.period-menu\s*\{[^}]*border-radius:\s*0 0 26px 26px/s);
+  assert.match(css, /\.period-menu\s*\{[^}]*max-height:\s*min\(68dvh, 560px\)[^}]*overscroll-behavior:\s*contain/s);
+  assert.match(css, /\.period-menu-header\s*\{[^}]*position:\s*sticky[^}]*top:\s*0/s);
+  assert.match(css, /\.apply-view-button\s*\{[^}]*position:\s*sticky[^}]*bottom:\s*0/s);
 });
 
 test("offers a metric-only compact sticky header setting", async () => {
