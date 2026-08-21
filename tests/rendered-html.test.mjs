@@ -12,9 +12,9 @@ test("publishes the filter and zoom menu with cache-safe assets", async () => {
     readProjectFile("docs/app.js"),
   ]);
 
-  assert.match(html, /VLADBOT Accounting — Top Panels/);
-  assert.match(html, /styles\.css\?v=15/);
-  assert.match(html, /app\.js\?v=15/);
+  assert.match(html, /VLADBOT Accounting — Tight Image Column/);
+  assert.match(html, /styles\.css\?v=16/);
+  assert.match(html, /app\.js\?v=16/);
   assert.equal((html.match(/data-period=/g) ?? []).length, 9);
   assert.equal((html.match(/data-category=/g) ?? []).length, 4);
   assert.equal((html.match(/data-layout=/g) ?? []).length, 2);
@@ -148,7 +148,8 @@ test("uses compact rows, tight columns, and clamps scrolling to the app frame", 
     readProjectFile("docs/app.js"),
   ]);
 
-  assert.match(javascript, /if\(ci===0\)return 60/);
+  assert.match(javascript, /if\(ci===0\)return 20/);
+  assert.match(css, /\.sheet-cell\.image-column\s*\{[^}]*padding-left:\s*0[^}]*padding-right:\s*0/s);
   assert.match(javascript, /ci===1\?Math\.min\(70/);
   assert.match(javascript, /rowHeightFor=.*isHeader\?\(compactHeaders\?18:40\):isTotal\?\(compactHeaders\?16:20\)/);
   assert.match(javascript, /--header-height',\(compactHeaders\?18:40\)\+'px'/);

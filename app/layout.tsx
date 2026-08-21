@@ -16,18 +16,18 @@ export async function generateMetadata(): Promise<Metadata> {
   const protocol = requestHeaders.get("x-forwarded-proto") || (host.startsWith("localhost") ? "http" : "https");
   const origin = `${protocol}://${host}`;
   return {
-    title: "VLADBOT Accounting — Top Panels",
-    description: "A mobile VLADBOT accounting sheet with focused top panels and optional compact headers.",
+    title: "VLADBOT Accounting — Tight Image Column",
+    description: "A mobile VLADBOT accounting sheet with a thumbnail-width frozen image column.",
     openGraph: {
-      title: "VLADBOT Accounting — Top Panels",
-      description: "Focused product, period, and settings panels with an optional metric-only compact header view.",
+      title: "VLADBOT Accounting — Tight Image Column",
+      description: "A compact mobile accounting sheet with a thumbnail-width frozen image column.",
       type: "website",
       images: [{ url: `${origin}/og.png`, width: 1716, height: 916, alt: "VLADBOT all-period accounting sheet" }],
     },
     twitter: {
       card: "summary_large_image",
-      title: "VLADBOT Accounting — Top Panels",
-      description: "Focused product, period, and settings panels with an optional metric-only compact header view.",
+      title: "VLADBOT Accounting — Tight Image Column",
+      description: "A compact mobile accounting sheet with a thumbnail-width frozen image column.",
       images: [`${origin}/og.png`],
     },
   };

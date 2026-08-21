@@ -139,10 +139,10 @@ const prepareRow = (row: Cell[], isHeader: boolean, sourceRowIndex: number) => {
     if (isHeader && columnIndex === 0) return { ...cell, v: "" };
     if (isHeader && columnIndex === 1) return { ...cell, v: "NAME" };
     if (columnIndex === 1 && PRODUCT_NAMES[sourceRowIndex]) return { ...cell, v: PRODUCT_NAMES[sourceRowIndex] };
-    if (categoryLabel && columnIndex === 0) {
+    if (categoryLabel && columnIndex === 1) {
       return { ...cell, v: categoryLabel, fs: 8, h: "CENTER" as const, va: "MIDDLE" as const };
     }
-    if (categoryLabel && columnIndex >= 1 && columnIndex <= 3) return { ...cell, v: "" };
+    if (categoryLabel && (columnIndex === 0 || (columnIndex >= 2 && columnIndex <= 3))) return { ...cell, v: "" };
     return cell;
   });
 };
@@ -228,7 +228,7 @@ export default function Home() {
   }, [columnLayout, columns, selectedPeriod]);
 
   const contentWidths = columns.map((fallbackWidth, columnIndex) => {
-    if (columnIndex === 0) return 60;
+    if (columnIndex === 0) return 20;
     let widest = columnIndex === 1 ? 48 : 34;
     renderRows.forEach(({ cells: row, isHeader }) => {
       const cell = row[columnIndex];
