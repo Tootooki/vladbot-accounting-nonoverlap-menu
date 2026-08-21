@@ -22,6 +22,7 @@ type PeriodKey = "all" | "1d" | "range" | "7d" | "30d" | "60d" | "90d" | "180d" 
 type CategoryKey = "all" | "pistachio" | "kataifi" | "choco";
 type ColumnLayout = "period" | "metric";
 type ViewMode = "mobile" | "desktop" | "full" | "custom";
+type MenuPanel = "products" | "periods" | "settings";
 
 const CATEGORIES: Array<{ key: CategoryKey; label: string; detail: string; accent: string }> = [
   { key: "all", label: "All products", detail: "Pistachio, Kataifi & Chocos", accent: "#f8c94c" },
@@ -147,7 +148,8 @@ const prepareRow = (row: Cell[], isHeader: boolean, sourceRowIndex: number) => {
 };
 
 export default function Home() {
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [menuPanel, setMenuPanel] = useState<MenuPanel | null>(null);
+  const [compactHeaders, setCompactHeaders] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<CategoryKey>("kataifi");
   const [selectedPeriod, setSelectedPeriod] = useState<PeriodKey>("1d");
   const [columnLayout, setColumnLayout] = useState<ColumnLayout>("metric");
@@ -160,13 +162,13 @@ export default function Home() {
   const allRows = sheet.data as Cell[][];
 
   useEffect(() => {
-    if (!menuOpen) return;
+    if (!menuPanel) return;
     const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setMenuOpen(false);
+      if (event.key === "Escape") setMenuPanel(null);
     };
     window.addEventListener("keydown", closeOnEscape);
     return () => window.removeEventListener("keydown", closeOnEscape);
-  }, [menuOpen]);
+  }, [menuPanel]);
 
   useEffect(() => {
     const viewport = viewportRef.current;
@@ -267,15 +269,15 @@ export default function Home() {
   }, [selectedPeriod, columnLayout, viewMode]);
 
   const rowHeightFor = (sourceRowIndex: number, isHeader: boolean, isTotal: boolean) => {
-    if (isHeader) return 40;
-    if (isTotal) return 20;
+    if (isHeader) return compactHeaders ? 18 : 40;
+    if (isTotal) return compactHeaders ? 16 : 20;
     if (images[String(sourceRowIndex)]) return 20;
     return Math.min(rows[sourceRowIndex] ?? 18, 18);
   };
 
   const gridStyle = {
     "--sheet-scale": zoomLevel / 100,
-    "--header-height": "40px",
+    "--header-height": `${compactHeaders ? 18 : 40}px`,
     "--image-column-width": `${contentWidths[0]}px`,
     gridTemplateColumns: visibleColumns.map((index) => `calc(${contentWidths[index]}px * var(--sheet-scale))`).join(" "),
   } satisfies CSSProperties & { "--sheet-scale": number; "--header-height": string; "--image-column-width": string };
@@ -324,7 +326,7 @@ export default function Home() {
     <main className="workbook-shell">
       <section ref={viewportRef} className={`sheet-viewport ${viewMode === "desktop" ? "desktop-view" : "mobile-view"}`} aria-label={`${sheet.tab} spreadsheet`}>
         <div
-          className="sheet-grid"
+          className={`sheet-grid${compactHeaders ? " compact-headers" : ""}`}
           style={gridStyle}
           role="table"
           aria-rowcount={renderRows.length}
@@ -395,19 +397,19 @@ export default function Home() {
         <button className="mobile-tab active" type="button" aria-current="page" onClick={() => viewportRef.current?.scrollTo({ left: 0, top: 0, behavior: "smooth" })}>
           <span aria-hidden="true">▦</span><small>Sheet</small>
         </button>
-        <button className="mobile-tab" type="button" onClick={() => setMenuOpen(true)}>
+        <button className="mobile-tab" type="button" onClick={() => setMenuPanel("products")}>
           <span aria-hidden="true">◉</span><small>Products</small>
         </button>
-        <button className="mobile-tab" type="button" onClick={() => setMenuOpen(true)}>
+        <button className="mobile-tab" type="button" onClick={() => setMenuPanel("periods")}>
           <span aria-hidden="true">◷</span><small>Periods</small>
         </button>
-        <button id="mobile-settings" className="mobile-tab" type="button" onClick={() => setMenuOpen(true)}>
+        <button id="mobile-settings" className="mobile-tab" type="button" onClick={() => setMenuPanel("settings")}>
           <span aria-hidden="true">⚙</span><small>Settings</small>
         </button>
       </nav>
 
-      {menuOpen ? (
-        <div className="menu-backdrop" role="presentation" onMouseDown={() => setMenuOpen(false)}>
+      {menuPanel ? (
+        <div className="menu-backdrop" role="presentation" onMouseDown={() => setMenuPanel(null)}>
           <aside
             className="period-menu"
             role="dialog"
@@ -417,51 +419,63 @@ export default function Home() {
           >
             <div className="period-menu-header">
               <div>
-                <p className="period-menu-eyebrow">ACCOUNTING VIEW</p>
-                <h2 id="period-menu-title">Settings</h2>
+                <p className="period-menu-eyebrow">VLADBOT MOBILE</p>
+                <h2 id="period-menu-title">{menuPanel === "products" ? "Products" : menuPanel === "periods" ? "Periods" : "Settings"}</h2>
               </div>
-              <button className="menu-close" type="button" aria-label="Close menu" onClick={() => setMenuOpen(false)}>×</button>
+              <button className="menu-close" type="button" aria-label="Close menu" onClick={() => setMenuPanel(null)}>×</button>
             </div>
 
-            <div className="selection-summary" aria-live="polite">
-              <span>{CATEGORIES.find((category) => category.key === selectedCategory)?.label}</span>
-              <b aria-hidden="true">+</b>
-              <span>{PERIODS.find((period) => period.key === selectedPeriod)?.label}</span>
-            </div>
+            {menuPanel === "settings" ? (
+              <div className="selection-summary" aria-live="polite">
+                <span>{CATEGORIES.find((category) => category.key === selectedCategory)?.label}</span>
+                <b aria-hidden="true">+</b>
+                <span>{PERIODS.find((period) => period.key === selectedPeriod)?.label}</span>
+              </div>
+            ) : null}
 
-            <div className="menu-divider"><span>Product category</span></div>
-            <div className="category-grid" role="group" aria-label="Product category">
-              {CATEGORIES.map((category) => (
-                <button
-                  className={`category-option${selectedCategory === category.key ? " selected" : ""}`}
-                  type="button"
-                  aria-pressed={selectedCategory === category.key}
-                  key={category.key}
-                  onClick={() => chooseCategory(category.key)}
-                >
-                  <i style={{ backgroundColor: category.accent }} aria-hidden="true" />
-                  <span>{category.label}</span>
-                  <small>{category.detail}</small>
-                </button>
-              ))}
-            </div>
+            {menuPanel === "products" || menuPanel === "settings" ? (
+              <section className="menu-section">
+                <div className="menu-divider"><span>Product category</span></div>
+                <div className="category-grid" role="group" aria-label="Product category">
+                  {CATEGORIES.map((category) => (
+                    <button
+                      className={`category-option${selectedCategory === category.key ? " selected" : ""}`}
+                      type="button"
+                      aria-pressed={selectedCategory === category.key}
+                      key={category.key}
+                      onClick={() => chooseCategory(category.key)}
+                    >
+                      <i style={{ backgroundColor: category.accent }} aria-hidden="true" />
+                      <span>{category.label}</span>
+                      <small>{category.detail}</small>
+                    </button>
+                  ))}
+                </div>
+              </section>
+            ) : null}
 
-            <div className="menu-divider period-divider"><span>Reporting period</span></div>
-            <div className="period-grid">
-              {PERIODS.map((period) => (
-                <button
-                  className={`period-option${selectedPeriod === period.key ? " selected" : ""}`}
-                  type="button"
-                  aria-pressed={selectedPeriod === period.key}
-                  key={period.key}
-                  onClick={() => choosePeriod(period.key)}
-                >
-                  <span>{period.label}</span>
-                  <small>{period.detail}</small>
-                </button>
-              ))}
-            </div>
+            {menuPanel === "periods" || menuPanel === "settings" ? (
+              <section className="menu-section">
+                <div className="menu-divider period-divider"><span>Reporting period</span></div>
+                <div className="period-grid">
+                  {PERIODS.map((period) => (
+                    <button
+                      className={`period-option${selectedPeriod === period.key ? " selected" : ""}`}
+                      type="button"
+                      aria-pressed={selectedPeriod === period.key}
+                      key={period.key}
+                      onClick={() => choosePeriod(period.key)}
+                    >
+                      <span>{period.label}</span>
+                      <small>{period.detail}</small>
+                    </button>
+                  ))}
+                </div>
+              </section>
+            ) : null}
 
+            {menuPanel === "settings" ? (
+              <section className="menu-section">
             <div className="menu-divider zoom-divider"><span>Spreadsheet zoom</span></div>
             <section className="zoom-panel" aria-label="Spreadsheet zoom controls">
               <div className="zoom-stepper">
@@ -498,7 +512,7 @@ export default function Home() {
                   </button>
                 ))}
               </div>
-              <p>Drag with one finger. Pinch with two fingers to zoom around the point you touch.</p>
+              <p>Slide with one finger. Zoom stays stable while you move around the sheet.</p>
             </section>
 
             <div className="menu-divider layout-divider"><span>Column order</span></div>
@@ -523,10 +537,23 @@ export default function Home() {
               </button>
             </div>
 
+            <div className="menu-divider"><span>Header density</span></div>
+            <button
+              className={`layout-option header-density-option${compactHeaders ? " selected" : ""}`}
+              type="button"
+              aria-pressed={compactHeaders}
+              onClick={() => setCompactHeaders((current) => !current)}
+            >
+              <span>Compact headers</span>
+              <small>Show metric names only and slim both sticky header rows</small>
+            </button>
+
             <p className="current-period">
               {viewMode === "mobile" ? "Mobile" : viewMode === "desktop" ? "Desktop" : viewMode === "full" ? "Full" : "Custom"} · Showing {CATEGORIES.find((category) => category.key === selectedCategory)?.label} · {PERIODS.find((period) => period.key === selectedPeriod)?.label} · {columnLayout === "metric" ? "By metric" : "By period"} · {Math.round(zoomLevel)}% zoom
             </p>
-            <button className="apply-view-button" type="button" onClick={() => setMenuOpen(false)}>
+              </section>
+            ) : null}
+            <button className="apply-view-button" type="button" onClick={() => setMenuPanel(null)}>
               Open this view
             </button>
           </aside>

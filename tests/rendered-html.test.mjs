@@ -12,13 +12,13 @@ test("publishes the filter and zoom menu with cache-safe assets", async () => {
     readProjectFile("docs/app.js"),
   ]);
 
-  assert.match(html, /VLADBOT Accounting — Ultra Slim Rows/);
-  assert.match(html, /styles\.css\?v=14/);
-  assert.match(html, /app\.js\?v=14/);
+  assert.match(html, /VLADBOT Accounting — Top Panels/);
+  assert.match(html, /styles\.css\?v=15/);
+  assert.match(html, /app\.js\?v=15/);
   assert.equal((html.match(/data-period=/g) ?? []).length, 9);
   assert.equal((html.match(/data-category=/g) ?? []).length, 4);
   assert.equal((html.match(/data-layout=/g) ?? []).length, 2);
-  assert.match(javascript, /mobile-settings/);
+  assert.match(javascript, /compact-headers-toggle/);
   assert.match(javascript, /"365d":\[132,149\]/);
   assert.match(javascript, /PERIOD_STARTS=\[6,24,42,60,78,96,114,132\]/);
   assert.match(javascript, /METRICS_PER_PERIOD=18/);
@@ -111,7 +111,6 @@ test("uses bottom-only mobile navigation and bounded sticky headers", async () =
   assert.match(html, /<small>Products<\/small>/);
   assert.match(html, /<small>Periods<\/small>/);
   assert.match(html, /<small>Settings<\/small>/);
-  assert.match(javascript, /trigger=document\.getElementById\('mobile-settings'\)/);
   assert.match(javascript, /document\.querySelectorAll\('\[data-mobile-menu\]'\)/);
   assert.match(javascript, /label\.className='image-column-header'/);
   assert.match(javascript, /fitCurrentView=/);
@@ -151,12 +150,47 @@ test("uses compact rows, tight columns, and clamps scrolling to the app frame", 
 
   assert.match(javascript, /if\(ci===0\)return 60/);
   assert.match(javascript, /ci===1\?Math\.min\(70/);
-  assert.match(javascript, /rowHeightFor=.*isHeader\?40:isTotal\?20:images\[String\(sourceRowIndex\)\]\?20/);
-  assert.match(javascript, /--header-height','40px'/);
+  assert.match(javascript, /rowHeightFor=.*isHeader\?\(compactHeaders\?18:40\):isTotal\?\(compactHeaders\?16:20\)/);
+  assert.match(javascript, /--header-height',\(compactHeaders\?18:40\)\+'px'/);
   assert.match(javascript, /maxLeft=Math\.max\(0,mount\.scrollWidth-mount\.clientWidth\)/);
   assert.match(javascript, /maxTop=Math\.max\(0,mount\.scrollHeight-mount\.clientHeight\)/);
   assert.match(css, /html,\s*body\s*\{[^}]*position:\s*fixed[^}]*overscroll-behavior:\s*none/s);
   assert.match(css, /\.workbook-shell\s*\{[^}]*position:\s*fixed[^}]*height:\s*100%/s);
+});
+
+test("opens focused product, period, and settings panels from the top", async () => {
+  const [html, css, javascript] = await Promise.all([
+    readProjectFile("docs/index.html"),
+    readProjectFile("docs/styles.css"),
+    readProjectFile("docs/app.js"),
+  ]);
+
+  assert.match(html, /data-mobile-menu="products"/);
+  assert.match(html, /data-mobile-menu="periods"/);
+  assert.match(html, /data-mobile-menu="settings"/);
+  assert.match(html, /data-menu-section="products"/);
+  assert.match(html, /data-menu-section="periods"/);
+  assert.match(html, /data-menu-section="settings"/);
+  assert.match(javascript, /panel==='products'\?'Products':panel==='periods'\?'Periods':'Settings'/);
+  assert.match(javascript, /panel!=='settings'&&section\.dataset\.menuSection!==panel/);
+  assert.match(css, /\.menu-backdrop\s*\{[^}]*align-items:\s*flex-start/s);
+  assert.match(css, /\.period-menu\s*\{[^}]*border-radius:\s*0 0 26px 26px/s);
+});
+
+test("offers a metric-only compact sticky header setting", async () => {
+  const [html, css, javascript] = await Promise.all([
+    readProjectFile("docs/index.html"),
+    readProjectFile("docs/styles.css"),
+    readProjectFile("docs/app.js"),
+  ]);
+
+  assert.match(html, /id="compact-headers-toggle"/);
+  assert.match(html, /Show metric names only and slim both sticky header rows/);
+  assert.match(javascript, /compactHeaders=!compactHeaders/);
+  assert.match(javascript, /grid\.className='sheet-grid'\+\(compactHeaders\?' compact-headers':''\)/);
+  assert.match(css, /\.sheet-grid\.compact-headers \.live-header-period/);
+  assert.match(css, /\.sheet-grid\.compact-headers \.dated-header-date/);
+  assert.match(css, /display:\s*none/);
 });
 
 test("replaces SKU with the supplied NAME values and freezes names beside images", async () => {

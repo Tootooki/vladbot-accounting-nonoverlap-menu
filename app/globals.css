@@ -245,6 +245,18 @@ body {
   text-overflow: clip;
 }
 
+.sheet-grid.compact-headers .live-header-period,
+.sheet-grid.compact-headers .live-header-date,
+.sheet-grid.compact-headers .dated-header-period,
+.sheet-grid.compact-headers .dated-header-date {
+  display: none;
+}
+
+.sheet-grid.compact-headers .live-header-value,
+.sheet-grid.compact-headers .dated-header-value {
+  gap: 0;
+}
+
 .product-image {
   display: block;
   width: 100%;
@@ -324,7 +336,7 @@ body {
   z-index: 100;
   display: flex;
   justify-content: center;
-  align-items: flex-end;
+  align-items: flex-start;
   padding: 0;
   background: rgba(4, 8, 20, 0.58);
   backdrop-filter: blur(6px);
@@ -337,11 +349,12 @@ body {
 
 .period-menu {
   width: 100%;
-  height: min(82dvh, 720px);
+  height: auto;
+  max-height: calc(100dvh - var(--mobile-bottom-height));
   overflow: auto;
-  padding: 22px;
+  padding: max(18px, env(safe-area-inset-top)) 22px 22px;
   border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 26px 26px 0 0;
+  border-radius: 0 0 26px 26px;
   color: #f8faff;
   background:
     radial-gradient(circle at 10% 0%, rgba(57, 122, 255, 0.34), transparent 34%),
@@ -424,6 +437,20 @@ body {
   font-size: 25px;
   line-height: 1.08;
   letter-spacing: -0.025em;
+}
+
+.menu-section {
+  display: contents;
+}
+
+.menu-section[hidden],
+[data-menu-section][hidden] {
+  display: none !important;
+}
+
+.header-density-option {
+  width: 100%;
+  margin-bottom: 14px;
 }
 
 .selection-summary {
@@ -817,15 +844,15 @@ body {
 }
 
 @keyframes menu-slide-in {
-  from { opacity: 0; transform: translateY(32px) scale(0.985); }
+  from { opacity: 0; transform: translateY(-32px) scale(0.985); }
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 @media (max-width: 520px) {
   .period-menu {
     width: 100%;
-    border-radius: 26px 26px 0 0;
-    padding: 22px 18px max(22px, env(safe-area-inset-bottom));
+    border-radius: 0 0 26px 26px;
+    padding: max(18px, env(safe-area-inset-top)) 18px 22px;
   }
   .view-mode-switch { gap: 6px; }
   .view-mode-button { min-height: 62px; }

@@ -3,15 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-  <title>VLADBOT Accounting — Ultra Slim Rows</title>
-  <meta name="description" content="An ultra-compact iPhone-focused VLADBOT accounting sheet with one-line product rows.">
-  <meta property="og:title" content="VLADBOT Accounting — Ultra Slim Rows">
-  <meta property="og:description" content="An ultra-compact mobile accounting interface with one-line rows, tiny product thumbnails, and contained scrolling.">
+  <title>VLADBOT Accounting — Top Panels</title>
+  <meta name="description" content="A mobile VLADBOT accounting sheet with focused top panels and optional compact headers.">
+  <meta property="og:title" content="VLADBOT Accounting — Top Panels">
+  <meta property="og:description" content="Focused product, period, and settings panels with an optional metric-only compact header view.">
   <meta property="og:type" content="website">
   <meta property="og:image" content="og.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#050713">
-  <link rel="stylesheet" href="styles.css?v=14">
+  <link rel="stylesheet" href="styles.css?v=15">
 </head>
 <body>
   <main class="workbook-shell">
@@ -21,20 +21,21 @@
 
     <nav class="mobile-tab-bar" aria-label="Accounting navigation">
       <button id="mobile-sheet-home" class="mobile-tab active" type="button" aria-current="page"><span aria-hidden="true">▦</span><small>Sheet</small></button>
-      <button class="mobile-tab" type="button" data-mobile-menu><span aria-hidden="true">◉</span><small>Products</small></button>
-      <button class="mobile-tab" type="button" data-mobile-menu><span aria-hidden="true">◷</span><small>Periods</small></button>
-      <button id="mobile-settings" class="mobile-tab" type="button"><span aria-hidden="true">⚙</span><small>Settings</small></button>
+      <button class="mobile-tab" type="button" data-mobile-menu="products"><span aria-hidden="true">◉</span><small>Products</small></button>
+      <button class="mobile-tab" type="button" data-mobile-menu="periods"><span aria-hidden="true">◷</span><small>Periods</small></button>
+      <button id="mobile-settings" class="mobile-tab" type="button" data-mobile-menu="settings"><span aria-hidden="true">⚙</span><small>Settings</small></button>
     </nav>
 
     <div id="menu-backdrop" class="menu-backdrop" role="presentation" hidden>
       <aside class="period-menu" role="dialog" aria-modal="true" aria-labelledby="period-menu-title">
         <div class="period-menu-header">
-          <div><p class="period-menu-eyebrow">ACCOUNTING VIEW</p><h2 id="period-menu-title">Settings</h2></div>
+          <div><p class="period-menu-eyebrow">VLADBOT MOBILE</p><h2 id="period-menu-title">Settings</h2></div>
           <button id="menu-close" class="menu-close" type="button" aria-label="Close menu">×</button>
         </div>
-        <div class="selection-summary" aria-live="polite"><span id="selected-category-label">Kataifi</span><b aria-hidden="true">+</b><span id="selected-period-label">1 Day</span></div>
-        <div class="menu-divider"><span>Product category</span></div>
-        <div class="category-grid" role="group" aria-label="Product category">
+        <div class="selection-summary" data-menu-section="settings" aria-live="polite"><span id="selected-category-label">Kataifi</span><b aria-hidden="true">+</b><span id="selected-period-label">1 Day</span></div>
+        <section class="menu-section" data-menu-section="products">
+          <div class="menu-divider"><span>Product category</span></div>
+          <div class="category-grid" role="group" aria-label="Product category">
   <button class="category-option" type="button" data-category="all" aria-pressed="false">
     <i style="background-color:#f8c94c" aria-hidden="true"></i><span>All products</span><small>Pistachio, Kataifi & Chocos</small>
   </button>
@@ -47,8 +48,10 @@
   <button class="category-option" type="button" data-category="choco" aria-pressed="false">
     <i style="background-color:#c98cff" aria-hidden="true"></i><span>Chocos</span><small>Chocolate products only</small>
   </button></div>
-        <div class="menu-divider period-divider"><span>Reporting period</span></div>
-        <div class="period-grid">
+        </section>
+        <section class="menu-section" data-menu-section="periods">
+          <div class="menu-divider period-divider"><span>Reporting period</span></div>
+          <div class="period-grid">
   <button class="period-option" type="button" data-period="all" aria-pressed="false">
     <span>All periods</span><small>Combined view of every period</small>
   </button>
@@ -76,6 +79,8 @@
   <button class="period-option" type="button" data-period="365d" aria-pressed="false">
     <span>365 Days</span><small>10jun2025_09jun2026</small>
   </button></div>
+        </section>
+        <section class="menu-section" data-menu-section="settings">
         <div class="menu-divider zoom-divider"><span>Spreadsheet zoom</span></div>
         <section class="zoom-panel" aria-label="Spreadsheet zoom controls">
           <div class="zoom-stepper">
@@ -101,11 +106,16 @@
             <span>By period</span><small>All columns for each period together</small>
           </button>
         </div>
+        <div class="menu-divider"><span>Header density</span></div>
+        <button id="compact-headers-toggle" class="layout-option header-density-option" type="button" aria-pressed="false">
+          <span>Compact headers</span><small>Show metric names only and slim both sticky header rows</small>
+        </button>
         <p id="current-period" class="current-period">Mobile · Showing Kataifi · 1 Day · By metric · 100% zoom</p>
+        </section>
         <button id="apply-view" class="apply-view-button" type="button">Open this view</button>
       </aside>
     </div>
   </main>
-  <script src="app.js?v=14" defer></script>
+  <script src="app.js?v=15" defer></script>
 </body>
 </html>
