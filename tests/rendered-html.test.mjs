@@ -12,9 +12,9 @@ test("publishes the filter and zoom menu with cache-safe assets", async () => {
     readProjectFile("docs/app.js"),
   ]);
 
-  assert.match(html, /VLADBOT Accounting — Robust Mobile Menu/);
-  assert.match(html, /styles\.css\?v=17/);
-  assert.match(html, /app\.js\?v=17/);
+  assert.match(html, /VLADBOT Accounting — Header Line Toggle/);
+  assert.match(html, /styles\.css\?v=18/);
+  assert.match(html, /app\.js\?v=18/);
   assert.equal((html.match(/data-period=/g) ?? []).length, 9);
   assert.equal((html.match(/data-category=/g) ?? []).length, 4);
   assert.equal((html.match(/data-layout=/g) ?? []).length, 2);
@@ -184,7 +184,7 @@ test("opens focused product, period, and settings panels from the top", async ()
   assert.match(css, /\.apply-view-button\s*\{[^}]*position:\s*sticky[^}]*bottom:\s*0/s);
 });
 
-test("offers a metric-only compact sticky header setting", async () => {
+test("offers an explicit one-line or three-line sticky header setting", async () => {
   const [html, css, javascript] = await Promise.all([
     readProjectFile("docs/index.html"),
     readProjectFile("docs/styles.css"),
@@ -192,9 +192,15 @@ test("offers a metric-only compact sticky header setting", async () => {
   ]);
 
   assert.match(html, /id="compact-headers-toggle"/);
-  assert.match(html, /Show metric names only and slim both sticky header rows/);
+  assert.match(html, /id="header-lines-value" class="header-line-count">3 LINES/);
+  assert.match(html, /id="header-lines-detail">Period, metric, and date/);
+  assert.match(html, /aria-label="Switch header to 1 line"/);
   assert.match(javascript, /compactHeaders=!compactHeaders/);
+  assert.match(javascript, /headerLinesValue\.textContent=compactHeaders\?'1 LINE':'3 LINES'/);
+  assert.match(javascript, /headerLinesDetail\.textContent=compactHeaders\?'Metric name only':'Period, metric, and date'/);
   assert.match(javascript, /grid\.className='sheet-grid'\+\(compactHeaders\?' compact-headers':''\)/);
+  assert.match(css, /\.header-line-toggle/);
+  assert.match(css, /\.header-line-count/);
   assert.match(css, /\.sheet-grid\.compact-headers \.live-header-period/);
   assert.match(css, /\.sheet-grid\.compact-headers \.dated-header-date/);
   assert.match(css, /display:\s*none/);

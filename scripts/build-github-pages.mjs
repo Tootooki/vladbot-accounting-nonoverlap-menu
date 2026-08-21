@@ -43,15 +43,15 @@ const html = `<!doctype html>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-  <title>VLADBOT Accounting — Robust Mobile Menu</title>
-  <meta name="description" content="A mobile VLADBOT accounting sheet with compact, bounded top-drawer controls.">
-  <meta property="og:title" content="VLADBOT Accounting — Robust Mobile Menu">
-  <meta property="og:description" content="Compact product, period, and settings drawers designed for reliable mobile use.">
+  <title>VLADBOT Accounting — Header Line Toggle</title>
+  <meta name="description" content="A mobile VLADBOT accounting sheet with a clear one-line or three-line header switch.">
+  <meta property="og:title" content="VLADBOT Accounting — Header Line Toggle">
+  <meta property="og:description" content="Switch the sticky accounting header between full three-line information and a compact one-line view.">
   <meta property="og:type" content="website">
   <meta property="og:image" content="og.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#050713">
-  <link rel="stylesheet" href="styles.css?v=17">
+  <link rel="stylesheet" href="styles.css?v=18">
 </head>
 <body>
   <main class="workbook-shell">
@@ -110,9 +110,10 @@ const html = `<!doctype html>
             <span>By period</span><small>All columns for each period together</small>
           </button>
         </div>
-        <div class="menu-divider"><span>Header density</span></div>
-        <button id="compact-headers-toggle" class="layout-option header-density-option" type="button" aria-pressed="false">
-          <span>Compact headers</span><small>Show metric names only and slim both sticky header rows</small>
+        <div class="menu-divider"><span>First header row</span></div>
+        <button id="compact-headers-toggle" class="layout-option header-density-option header-line-toggle" type="button" aria-pressed="false" aria-label="Switch header to 1 line">
+          <span class="header-toggle-copy"><span>Header information</span><small id="header-lines-detail">Period, metric, and date</small></span>
+          <b id="header-lines-value" class="header-line-count">3 LINES</b>
         </button>
         <p id="current-period" class="current-period">Mobile · Showing Kataifi · 1 Day · By metric · 100% zoom</p>
         </section>
@@ -120,7 +121,7 @@ const html = `<!doctype html>
       </aside>
     </div>
   </main>
-  <script src="app.js?v=17" defer></script>
+  <script src="app.js?v=18" defer></script>
 </body>
 </html>`;
 
@@ -155,6 +156,7 @@ Promise.all([fetch('sheet-data.json').then(r=>r.json()),fetch('sheet-layout.json
   let activeCategory=null;
   const categorizedRows=usedRows.flatMap((row,sourceRowIndex)=>{if(isHeaderRow(row))return[];const totalCell=row.slice(0,4).find(cell=>cell.v&&cell.v.endsWith('_TOTALS')),totalKey=totalCell&&totalCell.v;if(totalKey&&CATEGORY_KEYS[totalKey])activeCategory=CATEGORY_KEYS[totalKey];return[{row:prepareRow(row,false,sourceRowIndex),sourceRowIndex,isHeader:false,isTotal:Boolean(totalKey),category:activeCategory}]});
   const mount=document.getElementById('sheet'),backdrop=document.getElementById('menu-backdrop'),closeButton=document.getElementById('menu-close'),applyButton=document.getElementById('apply-view'),menuTitle=document.getElementById('period-menu-title'),status=document.getElementById('current-period'),categoryLabel=document.getElementById('selected-category-label'),periodLabel=document.getElementById('selected-period-label'),zoomOutButton=document.getElementById('zoom-out'),zoomInButton=document.getElementById('zoom-in'),zoomValue=document.getElementById('zoom-value'),headerToggle=document.getElementById('compact-headers-toggle');
+  const headerLinesValue=document.getElementById('header-lines-value'),headerLinesDetail=document.getElementById('header-lines-detail');
   let selectedPeriod='1d',selectedCategory='kataifi',columnLayout='metric',zoomLevel=100,viewMode='mobile',compactHeaders=false,activeMenuTrigger=null;
   const visibleColumns=()=>{
     const base=[0,1,2,3,4,5];
@@ -200,7 +202,7 @@ Promise.all([fetch('sheet-data.json').then(r=>r.json()),fetch('sheet-layout.json
   document.querySelectorAll('[data-view-mode]').forEach(button=>button.addEventListener('click',()=>setViewMode(button.dataset.viewMode)));
   document.querySelectorAll('[data-layout]').forEach(button=>button.addEventListener('click',()=>{columnLayout=button.dataset.layout;document.querySelectorAll('[data-layout]').forEach(item=>{const active=item.dataset.layout===columnLayout;item.classList.toggle('selected',active);item.setAttribute('aria-pressed',String(active))});render();if(viewMode==='full')fitCurrentView();else updateStatus();mount.scrollLeft=0}));
   document.querySelectorAll('[data-mobile-menu]').forEach(button=>button.addEventListener('click',()=>openMenu(button.dataset.mobileMenu,button)));document.querySelectorAll('[data-open-panel]').forEach(button=>button.addEventListener('click',()=>openMenu(button.dataset.openPanel,null)));document.getElementById('mobile-sheet-home').addEventListener('click',()=>mount.scrollTo({left:0,top:0,behavior:'smooth'}));
-  headerToggle.addEventListener('click',()=>{const scrollLeft=mount.scrollLeft,scrollTop=mount.scrollTop;compactHeaders=!compactHeaders;headerToggle.classList.toggle('selected',compactHeaders);headerToggle.setAttribute('aria-pressed',String(compactHeaders));render();mount.scrollLeft=scrollLeft;mount.scrollTop=scrollTop});
+  headerToggle.addEventListener('click',()=>{const scrollLeft=mount.scrollLeft,scrollTop=mount.scrollTop;compactHeaders=!compactHeaders;headerToggle.classList.toggle('selected',compactHeaders);headerToggle.setAttribute('aria-pressed',String(compactHeaders));headerToggle.setAttribute('aria-label','Switch header to '+(compactHeaders?'3 lines':'1 line'));headerLinesValue.textContent=compactHeaders?'1 LINE':'3 LINES';headerLinesDetail.textContent=compactHeaders?'Metric name only':'Period, metric, and date';render();mount.scrollLeft=scrollLeft;mount.scrollTop=scrollTop});
   backdrop.addEventListener('mousedown',event=>{if(event.target===backdrop)closeMenu()});closeButton.addEventListener('click',closeMenu);applyButton.addEventListener('click',closeMenu);document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!backdrop.hidden)closeMenu()});
   let scrollFrame=0;mount.addEventListener('scroll',()=>{if(scrollFrame)return;scrollFrame=requestAnimationFrame(()=>{scrollFrame=0;const maxLeft=Math.max(0,mount.scrollWidth-mount.clientWidth),maxTop=Math.max(0,mount.scrollHeight-mount.clientHeight),nextLeft=Math.min(maxLeft,Math.max(0,mount.scrollLeft)),nextTop=Math.min(maxTop,Math.max(0,mount.scrollTop));if(nextLeft!==mount.scrollLeft)mount.scrollLeft=nextLeft;if(nextTop!==mount.scrollTop)mount.scrollTop=nextTop})},{passive:true});
   window.addEventListener('resize',()=>{if(viewMode==='full')fitCurrentView()});

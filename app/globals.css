@@ -470,6 +470,41 @@ body {
   margin-bottom: 14px;
 }
 
+.header-line-toggle {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+}
+
+.header-toggle-copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.header-line-count {
+  min-width: 58px;
+  padding: 8px 9px;
+  border: 1px solid rgba(143, 180, 255, 0.42);
+  border-radius: 10px;
+  color: #dce8ff;
+  background: rgba(81, 112, 218, 0.2);
+  font-size: 9px;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.header-line-toggle.selected .header-line-count {
+  color: #11162a;
+  border-color: #dce8ff;
+  background: linear-gradient(135deg, #dce8ff, #a9c3ff);
+}
+
 .settings-shortcuts {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

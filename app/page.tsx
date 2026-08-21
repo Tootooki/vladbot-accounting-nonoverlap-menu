@@ -542,15 +542,19 @@ export default function Home() {
               </button>
             </div>
 
-            <div className="menu-divider"><span>Header density</span></div>
+            <div className="menu-divider"><span>First header row</span></div>
             <button
-              className={`layout-option header-density-option${compactHeaders ? " selected" : ""}`}
+              className={`layout-option header-density-option header-line-toggle${compactHeaders ? " selected" : ""}`}
               type="button"
               aria-pressed={compactHeaders}
+              aria-label={`Switch header to ${compactHeaders ? "3 lines" : "1 line"}`}
               onClick={() => setCompactHeaders((current) => !current)}
             >
-              <span>Compact headers</span>
-              <small>Show metric names only and slim both sticky header rows</small>
+              <span className="header-toggle-copy">
+                <span>Header information</span>
+                <small>{compactHeaders ? "Metric name only" : "Period, metric, and date"}</small>
+              </span>
+              <b className="header-line-count">{compactHeaders ? "1 LINE" : "3 LINES"}</b>
             </button>
 
             <p className="current-period">
