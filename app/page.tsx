@@ -423,6 +423,8 @@ export default function Home() {
               <button className="menu-close" type="button" aria-label="Close menu" onClick={() => setMenuPanel(null)}>×</button>
             </div>
 
+            <div className="period-menu-body">
+
             {menuPanel === "settings" ? (
               <div className="settings-shortcuts" aria-label="Current sheet selections">
                 <button type="button" onClick={() => setMenuPanel("products")}>
@@ -560,6 +562,7 @@ export default function Home() {
             </p>
               </section>
             ) : null}
+            </div>
             <button className="apply-view-button" type="button" onClick={() => setMenuPanel(null)}>
               Open this view
             </button>

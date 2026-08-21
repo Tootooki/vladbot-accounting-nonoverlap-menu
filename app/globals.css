@@ -352,12 +352,10 @@ body {
   height: auto;
   max-height: min(68dvh, 560px);
   margin: 8px 8px 0;
-  overflow-x: hidden;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  -webkit-overflow-scrolling: touch;
-  touch-action: pan-y;
-  padding: 0 14px 12px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0;
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 20px;
   color: #f8faff;
@@ -422,18 +420,29 @@ body {
 }
 
 .period-menu-header {
-  position: sticky;
-  top: 0;
+  position: relative;
   z-index: 4;
+  flex: 0 0 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin: 0 -14px 10px;
+  margin: 0;
   padding: max(12px, env(safe-area-inset-top)) 14px 10px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
   background: rgba(10, 14, 29, 0.96);
   backdrop-filter: blur(18px);
+}
+
+.period-menu-body {
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  padding: 10px 14px 12px;
 }
 
 .period-menu-eyebrow {
@@ -566,6 +575,11 @@ body {
 .menu-close:hover {
   transform: rotate(6deg) scale(1.05);
   background: rgba(255, 255, 255, 0.15);
+}
+
+.menu-close:focus-visible {
+  outline: 2px solid #8db3ff;
+  outline-offset: 2px;
 }
 
 .period-grid {
@@ -875,12 +889,12 @@ body {
 }
 
 .apply-view-button {
-  position: sticky;
-  bottom: 0;
+  position: relative;
   z-index: 4;
-  width: 100%;
+  width: calc(100% - 28px);
+  flex: 0 0 auto;
   min-height: 42px;
-  margin-top: 10px;
+  margin: 0 14px 12px;
   border: 1px solid rgba(145, 186, 255, 0.72);
   border-radius: 14px;
   color: #ffffff;
@@ -922,9 +936,10 @@ body {
     width: calc(100% - 12px);
     margin: 6px 6px 0;
     border-radius: 18px;
-    padding-inline: 12px;
   }
-  .period-menu-header { margin-inline: -12px; padding-inline: 12px; }
+  .period-menu-header { padding-inline: 12px; }
+  .period-menu-body { padding-inline: 12px; }
+  .apply-view-button { width: calc(100% - 24px); margin-inline: 12px; }
   .view-mode-switch { gap: 6px; }
   .view-mode-button { min-height: 62px; }
 }

@@ -43,15 +43,15 @@ const html = `<!doctype html>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-  <title>VLADBOT Accounting — Borderless Black Headers</title>
-  <meta name="description" content="A mobile VLADBOT accounting sheet with seamless black sticky headers and no image-column label.">
-  <meta property="og:title" content="VLADBOT Accounting — Borderless Black Headers">
-  <meta property="og:description" content="Seamless black accounting headers without visible dividers or an image-column label.">
+  <title>VLADBOT Accounting — Non-Overlapping Menu</title>
+  <meta name="description" content="A mobile VLADBOT accounting sheet with a stable three-zone settings drawer that never covers its controls.">
+  <meta property="og:title" content="VLADBOT Accounting — Non-Overlapping Menu">
+  <meta property="og:description" content="A stable mobile settings drawer with separate header, scrolling controls, and footer action.">
   <meta property="og:type" content="website">
   <meta property="og:image" content="og.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#050713">
-  <link rel="stylesheet" href="styles.css?v=19">
+  <link rel="stylesheet" href="styles.css?v=20">
 </head>
 <body>
   <main class="workbook-shell">
@@ -72,6 +72,7 @@ const html = `<!doctype html>
           <div><p class="period-menu-eyebrow">VLADBOT MOBILE</p><h2 id="period-menu-title">Settings</h2></div>
           <button id="menu-close" class="menu-close" type="button" aria-label="Close menu">×</button>
         </div>
+        <div class="period-menu-body">
         <div class="settings-shortcuts" data-menu-section="settings" aria-label="Current sheet selections">
           <button type="button" data-open-panel="products"><span><small>Product</small><span id="selected-category-label">Kataifi</span></span><b>Change</b></button>
           <button type="button" data-open-panel="periods"><span><small>Period</small><span id="selected-period-label">1 Day</span></span><b>Change</b></button>
@@ -117,11 +118,12 @@ const html = `<!doctype html>
         </button>
         <p id="current-period" class="current-period">Mobile · Showing Kataifi · 1 Day · By metric · 100% zoom</p>
         </section>
+        </div>
         <button id="apply-view" class="apply-view-button" type="button">Open this view</button>
       </aside>
     </div>
   </main>
-  <script src="app.js?v=19" defer></script>
+  <script src="app.js?v=20" defer></script>
 </body>
 </html>`;
 

@@ -12,9 +12,9 @@ test("publishes the filter and zoom menu with cache-safe assets", async () => {
     readProjectFile("docs/app.js"),
   ]);
 
-  assert.match(html, /VLADBOT Accounting — Borderless Black Headers/);
-  assert.match(html, /styles\.css\?v=19/);
-  assert.match(html, /app\.js\?v=19/);
+  assert.match(html, /VLADBOT Accounting — Non-Overlapping Menu/);
+  assert.match(html, /styles\.css\?v=20/);
+  assert.match(html, /app\.js\?v=20/);
   assert.equal((html.match(/data-period=/g) ?? []).length, 9);
   assert.equal((html.match(/data-category=/g) ?? []).length, 4);
   assert.equal((html.match(/data-layout=/g) ?? []).length, 2);
@@ -183,9 +183,11 @@ test("opens focused product, period, and settings panels from the top", async ()
   assert.match(javascript, /section\.hidden=section\.dataset\.menuSection!==panel/);
   assert.match(javascript, /\[data-open-panel\]/);
   assert.match(css, /\.menu-backdrop\s*\{[^}]*align-items:\s*flex-start/s);
-  assert.match(css, /\.period-menu\s*\{[^}]*max-height:\s*min\(68dvh, 560px\)[^}]*overscroll-behavior:\s*contain/s);
-  assert.match(css, /\.period-menu-header\s*\{[^}]*position:\s*sticky[^}]*top:\s*0/s);
-  assert.match(css, /\.apply-view-button\s*\{[^}]*position:\s*sticky[^}]*bottom:\s*0/s);
+  assert.match(html, /class="period-menu-body"/);
+  assert.match(css, /\.period-menu\s*\{[^}]*max-height:\s*min\(68dvh, 560px\)[^}]*display:\s*flex[^}]*overflow:\s*hidden/s);
+  assert.match(css, /\.period-menu-body\s*\{[^}]*flex:\s*1 1 auto[^}]*overflow-y:\s*auto[^}]*overscroll-behavior:\s*contain/s);
+  assert.match(css, /\.apply-view-button\s*\{[^}]*position:\s*relative[^}]*flex:\s*0 0 auto/s);
+  assert.match(css, /\.menu-close:focus-visible\s*\{[^}]*outline:\s*2px solid #8db3ff/s);
 });
 
 test("offers an explicit one-line or three-line sticky header setting", async () => {
