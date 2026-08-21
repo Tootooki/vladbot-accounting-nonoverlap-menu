@@ -43,15 +43,15 @@ const html = `<!doctype html>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-  <title>VLADBOT Accounting — Header Line Toggle</title>
-  <meta name="description" content="A mobile VLADBOT accounting sheet with a clear one-line or three-line header switch.">
-  <meta property="og:title" content="VLADBOT Accounting — Header Line Toggle">
-  <meta property="og:description" content="Switch the sticky accounting header between full three-line information and a compact one-line view.">
+  <title>VLADBOT Accounting — Borderless Black Headers</title>
+  <meta name="description" content="A mobile VLADBOT accounting sheet with seamless black sticky headers and no image-column label.">
+  <meta property="og:title" content="VLADBOT Accounting — Borderless Black Headers">
+  <meta property="og:description" content="Seamless black accounting headers without visible dividers or an image-column label.">
   <meta property="og:type" content="website">
   <meta property="og:image" content="og.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#050713">
-  <link rel="stylesheet" href="styles.css?v=18">
+  <link rel="stylesheet" href="styles.css?v=19">
 </head>
 <body>
   <main class="workbook-shell">
@@ -121,7 +121,7 @@ const html = `<!doctype html>
       </aside>
     </div>
   </main>
-  <script src="app.js?v=18" defer></script>
+  <script src="app.js?v=19" defer></script>
 </body>
 </html>`;
 
@@ -185,7 +185,7 @@ Promise.all([fetch('sheet-data.json').then(r=>r.json()),fetch('sheet-layout.json
     renderRows.forEach(({row,sourceRowIndex,isHeader,isTotal})=>visible.forEach(ci=>{
       const cell=row[ci],headerParts=isHeader?datedHeaderFor(cell,ci):null,liveParts=isHeader?liveHeaderFor(ci):null,el=document.createElement('div');el.className='sheet-cell'+(isHeader?' header-cell':'')+(isTotal?' total-cell':'')+(ci<=1?' frozen-cell':'')+(ci===0?' image-column':ci===1?' name-column':'');el.setAttribute('role',isHeader?'columnheader':'cell');
       Object.assign(el.style,{height:'calc('+rowHeightFor(sourceRowIndex,isHeader,isTotal)+'px * var(--sheet-scale))',width:'calc('+contentWidths[ci]+'px * var(--sheet-scale))',backgroundColor:rgb(cell.bg,'#fff'),color:rgb(cell.fg,'#111'),fontSize:'calc('+(cell.fs||9)+'px * var(--sheet-scale))',fontWeight:cell.b?'700':'400',fontStyle:cell.it?'italic':'normal',textDecoration:cell.u?'underline':'none',justifyContent:align(cell.h),alignItems:valign(cell.va),textAlign:textalign(cell.h),whiteSpace:isHeader?'normal':'nowrap'});
-      if(isHeader&&ci===0){const label=document.createElement('span');label.className='image-column-header';label.textContent='IMG';label.setAttribute('aria-hidden','true');el.append(label)}
+      if(isHeader&&ci===0){}
       else if(liveParts){const wrapper=document.createElement('span');wrapper.className='live-header-value';[['live-header-period',liveParts.period],['live-header-metric',liveParts.metric],['live-header-date',liveParts.date]].forEach(([className,value])=>{const part=document.createElement('span');part.className=className;part.textContent=value;wrapper.append(part)});el.title=liveParts.period+'\\n'+liveParts.metric+'\\n'+liveParts.date;el.append(wrapper)}
       else if(headerParts){const wrapper=document.createElement('span');wrapper.className='dated-header-value';[['dated-header-period',headerParts.period],['dated-header-metric',headerParts.metric],['dated-header-date',headerParts.date]].forEach(([className,value])=>{const part=document.createElement('span');part.className=className;part.textContent=value;wrapper.append(part)});el.title=headerParts.period+'\\n'+headerParts.metric+'\\n'+headerParts.date;el.append(wrapper)}
       else if(ci===0&&images[String(sourceRowIndex)]){const img=document.createElement('img');img.className='product-image';img.src=images[String(sourceRowIndex)].replace(/^\\//,'');img.alt=(row[1]&&row[1].v?row[1].v:'Product')+' product';img.loading='lazy';el.append(img)}

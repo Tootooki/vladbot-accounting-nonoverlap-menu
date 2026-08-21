@@ -361,9 +361,7 @@ export default function Home() {
                     role={isHeader ? "columnheader" : "cell"}
                     title={datedHeader ? `${datedHeader.period}\n${datedHeader.metric}\n${datedHeader.date}` : liveHeader ? `${liveHeader.period}\n${liveHeader.metric}\n${liveHeader.date}` : cell.v || undefined}
                   >
-                    {isHeader && columnIndex === 0 ? (
-                      <span className="image-column-header" aria-hidden="true">IMG</span>
-                    ) : liveHeader ? (
+                    {isHeader && columnIndex === 0 ? null : liveHeader ? (
                       <span className="live-header-value">
                         <span className="live-header-period">{liveHeader.period}</span>
                         <span className="live-header-metric">{liveHeader.metric}</span>

@@ -48,15 +48,6 @@ body {
   scrollbar-color: #a9adb3 #f1f3f4;
 }
 
-.image-column-header {
-  width: 100%;
-  color: rgba(255, 255, 255, 0.68);
-  font-size: calc(7px * var(--sheet-scale));
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-align: center;
-}
-
 .mobile-tab-bar {
   position: absolute;
   inset: auto 0 0;
@@ -145,7 +136,7 @@ body {
 
 .sheet-cell.name-column {
   left: calc(var(--image-column-width) * var(--sheet-scale));
-  box-shadow: 1px 0 0 rgba(95, 99, 104, 0.4), 5px 0 9px rgba(0, 0, 0, 0.12);
+  box-shadow: none;
 }
 
 .sheet-cell.image-column {
@@ -157,7 +148,9 @@ body {
   position: sticky;
   top: 0;
   z-index: 6;
-  box-shadow: 0 1px 0 rgba(95, 99, 104, 0.3);
+  border: 0;
+  background: #000000 !important;
+  box-shadow: none;
 }
 
 .sheet-cell.header-cell.frozen-cell {
@@ -168,7 +161,9 @@ body {
   position: sticky;
   top: calc(var(--header-height) * var(--sheet-scale));
   z-index: 5;
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.2), 0 5px 10px rgba(0, 0, 0, 0.22);
+  border: 0;
+  background: #000000 !important;
+  box-shadow: none;
 }
 
 .sheet-cell.total-cell.frozen-cell {

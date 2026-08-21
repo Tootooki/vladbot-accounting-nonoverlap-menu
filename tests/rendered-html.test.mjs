@@ -12,9 +12,9 @@ test("publishes the filter and zoom menu with cache-safe assets", async () => {
     readProjectFile("docs/app.js"),
   ]);
 
-  assert.match(html, /VLADBOT Accounting — Header Line Toggle/);
-  assert.match(html, /styles\.css\?v=18/);
-  assert.match(html, /app\.js\?v=18/);
+  assert.match(html, /VLADBOT Accounting — Borderless Black Headers/);
+  assert.match(html, /styles\.css\?v=19/);
+  assert.match(html, /app\.js\?v=19/);
   assert.equal((html.match(/data-period=/g) ?? []).length, 9);
   assert.equal((html.match(/data-category=/g) ?? []).length, 4);
   assert.equal((html.match(/data-layout=/g) ?? []).length, 2);
@@ -50,6 +50,9 @@ test("uses exact LIVE and 1d headers and pins each total beneath the header", as
   assert.match(javascript, /isTotal\?' total-cell':''/);
   assert.match(javascript, /--header-height/);
   assert.match(css, /\.sheet-cell\.total-cell\s*\{[^}]*position:\s*sticky[^}]*top:\s*calc\(var\(--header-height\) \* var\(--sheet-scale\)\)/s);
+  assert.match(css, /\.sheet-cell\.header-cell\s*\{[^}]*background:\s*#000000\s*!important[^}]*box-shadow:\s*none/s);
+  assert.match(css, /\.sheet-cell\.total-cell\s*\{[^}]*background:\s*#000000\s*!important[^}]*box-shadow:\s*none/s);
+  assert.match(css, /\.sheet-cell\.name-column\s*\{[^}]*box-shadow:\s*none/s);
   assert.match(css, /\.live-header-value\s*\{[^}]*flex-direction:\s*column/s);
   assert.match(css, /\.live-header-date\s*\{[^}]*font-size:\s*calc\(5\.8px \* var\(--sheet-scale\)\)/s);
   assert.match(css, /\.dated-header-value\s*\{[^}]*flex-direction:\s*column/s);
@@ -112,7 +115,8 @@ test("uses bottom-only mobile navigation and bounded sticky headers", async () =
   assert.match(html, /<small>Periods<\/small>/);
   assert.match(html, /<small>Settings<\/small>/);
   assert.match(javascript, /document\.querySelectorAll\('\[data-mobile-menu\]'\)/);
-  assert.match(javascript, /label\.className='image-column-header'/);
+  assert.doesNotMatch(javascript, /textContent='IMG'/);
+  assert.doesNotMatch(css, /\.image-column-header/);
   assert.match(javascript, /fitCurrentView=/);
   assert.match(css, /\.workbook-shell\s*\{[^}]*width:\s*min\(100vw, 480px\)/s);
   assert.match(css, /\.sheet-viewport\s*\{[^}]*top:\s*0[^}]*bottom:\s*var\(--mobile-bottom-height\)/s);
